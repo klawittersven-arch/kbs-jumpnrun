@@ -97,13 +97,13 @@
           <ul class="ed-help">
             <li>Klicken oder ziehen malt mit dem gewählten Werkzeug. Die rechte Maustaste radiert.</li>
             <li><b>Rechteck</b> füllt eine Fläche: an einer Ecke drücken, zur anderen ziehen, loslassen.</li>
-            <li>Gegner setzt du in das Feld, in dem sie loslaufen. Sie laufen zuerst nach links.</li>
+            <li>Gegner setzen Sie in das Feld, in dem sie loslaufen. Sie laufen zuerst nach links.</li>
             <li>Die Fahnenstange reicht bis auf das angeklickte Feld. Danach geht die Figur allein zur Hütte.</li>
             <li>Eine Lücke im Boden ist ein Abgrund. Wasser ist nur Deko, wer hineinfällt, stürzt ab.</li>
-            <li>Das <b>Speed-Item</b> lässt die Figur 10 Sekunden lang rennen: schneller und mit höheren Sprüngen. Setz es an Stellen, die schwer zu erreichen sind.</li>
+            <li>Das <b>Speed-Item</b> lässt die Figur 10 Sekunden lang rennen: schneller und mit höheren Sprüngen. Setzen Sie es an Stellen, die schwer zu erreichen sind.</li>
             <li>Aus dem <b>Speedblock</b> kommt ein Speed-Item, wenn man von unten dagegen springt (wie beim Kristallblock). Es gleitet nach rechts und fällt über Kanten.</li>
-            <li>Eine <b>Stachelkugel</b> trifft wie ein Gegner, auch wer von oben darauf springt. Gegner drehen an ihr um. Setz sie so, dass man sie überspringen oder umgehen kann.</li>
-            <li><b>Schleim</b> setzt du in das Feld direkt über dem Boden. Wer hineintritt, wird sehr langsam, auch noch 2 Sekunden danach. Gut ist Schleim, den man überspringen oder auf einem anderen Weg umgehen kann.</li>
+            <li>Eine <b>Stachelkugel</b> trifft wie ein Gegner, auch wer von oben darauf springt. Gegner drehen an ihr um. Setzen Sie sie so, dass man sie überspringen oder umgehen kann.</li>
+            <li><b>Schleim</b> setzen Sie in das Feld direkt über dem Boden. Wer hineintritt, wird sehr langsam, auch noch 2 Sekunden danach. Gut ist Schleim, den man überspringen oder auf einem anderen Weg umgehen kann.</li>
             <li><b>Lifts</b> fahren endlos hoch oder runter. Ein Klick mit dem anderen Lift-Werkzeug dreht die Richtung um.</li>
             <li>Im Klassenmodus wird nur gegangen: ein Sprung reicht etwa 4 Felder hoch und 5 Felder weit. „Testen“ zeigt, ob das Level zu schaffen ist.</li>
             <li><kbd>Strg</kbd>+<kbd>Z</kbd> macht rückgängig, <kbd>Strg</kbd>+<kbd>Y</kbd> stellt wieder her.</li>
@@ -431,7 +431,7 @@
     if (d.cols * T < 427) out.push("Das Level ist schmaler als das Breitbild am Beamer, rechts bleibt dann ein Rand.");
     let floating = 0;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < d.cols; c++) if (d.rows[r][c] === "x" && !solid(c, r + 1)) floating++;
-    if (floating) out.push(floating + "× Schleim ohne Boden darunter: Schleim wirkt nur, wenn man darin steht. Setz ihn direkt auf den Boden.");
+    if (floating) out.push(floating + "× Schleim ohne Boden darunter: Schleim wirkt nur, wenn man darin steht. Setzen Sie ihn direkt auf den Boden.");
     return out;
   }
   function renderPanel() {
@@ -442,7 +442,7 @@
     });
     if (document.activeElement !== el.edName) el.edName.value = d.name;
     el.edTheme.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.theme === d.theme)));
-    el.edSize.textContent = d.cols + " Spalten, " + d.enemies.length + " Gegner. Die Länge änderst du mit „Spalte einfügen“ und „Spalte löschen“ (" + E.MIN_COLS + " bis " + E.MAX_COLS + " Spalten).";
+    el.edSize.textContent = d.cols + " Spalten, " + d.enemies.length + " Gegner. Die Länge ändern Sie mit „Spalte einfügen“ und „Spalte löschen“ (" + E.MIN_COLS + " bis " + E.MAX_COLS + " Spalten).";
     el.edResetStage.hidden = !def;
     el.edResetStage.disabled = !def || JSON.stringify(E.normalizeStage(d, i)) === JSON.stringify(def);
     el.edDelete.disabled = ed.draft.stages.length <= 1;
@@ -450,7 +450,7 @@
     el.edDefaults.disabled = JSON.stringify(E.normalizeLibrary(ed.draft)) === JSON.stringify(opts.defaults);
     const warns = checks(d);
     el.edChecks.textContent = "";
-    for (const t of warns.length ? warns : ["Nichts Auffälliges. Ob das Level zu schaffen ist, zeigt dir „Testen“."]) {
+    for (const t of warns.length ? warns : ["Nichts Auffälliges. Ob das Level zu schaffen ist, zeigt Ihnen „Testen“."]) {
       const li = document.createElement("li");
       li.textContent = t;
       if (warns.length) li.className = "warn";
@@ -596,7 +596,7 @@
     el.edRedo.onclick = redo;
     el.edResetStage.onclick = () => {
       const def = opts.defaults.stages[ed.si];
-      if (def && change(() => { ed.draft.stages[ed.si] = clone(def); })) { buildTools(); buildStages(); say("Das Level ist wieder im Original. „Rückgängig“ holt deine Fassung zurück."); }
+      if (def && change(() => { ed.draft.stages[ed.si] = clone(def); })) { buildTools(); buildStages(); say("Das Level ist wieder im Original. „Rückgängig“ holt Ihre Fassung zurück."); }
     };
     el.edDup.onclick = () => {
       if (change(() => { const c = clone(stage()); c.name = (c.name + " Kopie").slice(0, E.NAME_MAX); ed.draft.stages.push(c); })) selectStage(ed.draft.stages.length - 1);
@@ -610,7 +610,7 @@
       if (change(() => { ed.draft.stages.splice(ed.si, 1); })) { selectStage(Math.min(ed.si, ed.draft.stages.length - 1)); say("„" + name + "“ gelöscht. „Rückgängig“ holt es zurück."); }
     };
     el.edDefaults.onclick = () => {
-      if (change(() => { ed.draft = clone(opts.defaults); })) { selectStage(0); say("Die Standard-Level sind wiederhergestellt. „Rückgängig“ holt deine Sammlung zurück."); }
+      if (change(() => { ed.draft = clone(opts.defaults); })) { selectStage(0); say("Die Standard-Level sind wiederhergestellt. „Rückgängig“ holt Ihre Sammlung zurück."); }
     };
     el.edExport.onclick = () => {
       const lib = E.normalizeLibrary(ed.draft);

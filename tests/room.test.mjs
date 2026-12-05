@@ -202,7 +202,7 @@ ok(last(phones[3], 'kicked') && last(teacher, 'room').players.length === 4, 'die
 await say(teacher, { t: 'wipe' });
 ok(saved === null && phones[0].closed === 'ended', 'Sitzung beendet, Daten gelöscht, Handys getrennt');
 
-console.log('\n== Vorname reicht, gleicher Name → „Bist du das?“');
+console.log('\n== Vorname reicht, gleicher Name → „Sind Sie das?“');
 {
   saved = null;
   const t2 = conn();

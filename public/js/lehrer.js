@@ -70,7 +70,7 @@
         if (m.why === "code-taken") newSession();
         else if (m.why === "final-offline") toast("Alle Handys im Finale müssen verbunden sein, bevor es losgeht.");
         else if (m.why === "final-players") toast("Bitte zwei bis vier verschiedene Namen fürs Finale wählen.");
-        else if (m.why === "bad-level") toast("Das Level ist fehlerhaft. Öffne es im Level-Editor und speichere es neu.");
+        else if (m.why === "bad-level") toast("Das Level ist fehlerhaft. Öffnen Sie es im Level-Editor und speichern Sie es neu.");
         else if (m.why === "kick-finalist") toast("Während des Finales kann niemand aus dem Finale entfernt werden.");
         break;
       case "in": case "logs": case "need": if (race) race.N.receive(m); break;
@@ -192,7 +192,7 @@
     viewEl.innerHTML = `<div class="tpage quali">
       <div class="joinbox">
         <p class="eyebrow">Qualifying · ${esc(q.name)} · ${roundsTxt(q.rounds)} · ${diffTxt(q.easy)} · höchstens 2 Minuten</p>
-        <h2>Scanne den Code und lauf deine Bestzeit</h2>
+        <h2>Code scannen und Bestzeit laufen</h2>
         <canvas id="qr" class="qr" role="img" aria-label="QR-Code zum Mitspielen"></canvas>
         <p class="joinurl">Ohne Kamera: <b>${esc(location.host)}/mitspielen</b> öffnen und den Code <b class="code">${esc(room.code)}</b> eingeben.</p>
       </div>
@@ -264,7 +264,7 @@
     fsel.p = f.p.slice(); fsel.shared = f.shared; fsel.easy = !!f.easy;
     if (f.si && f.si.length && f.si.every((i) => i < lib.stages.length)) { fsel.si = f.si.concat(fsel.si.slice(f.si.length)); fsel.count = f.si.length; }
     viewEl.innerHTML = `<div class="tpage">
-      <div class="thead"><h2>Finale einrichten</h2><p>Die Besten aus dem Qualifying sind vorausgewählt: erst alle im Ziel nach Zeit, dann alle, deren 2 Minuten um waren, nach der geschafften Strecke. Tippe Namen an, um sie hinzuzufügen oder zu entfernen (2 bis 4). Die Reihenfolge im Qualifying bestimmt die Farbe. Nach 2 Minuten ist immer Schluss: 10 Sekunden vorher beginnt ein Countdown, dann gewinnt, wer dem Ziel am nächsten gekommen ist.</p></div>
+      <div class="thead"><h2>Finale einrichten</h2><p>Die Besten aus dem Qualifying sind vorausgewählt: erst alle im Ziel nach Zeit, dann alle, deren 2 Minuten um waren, nach der geschafften Strecke. Tippen Sie Namen an, um sie hinzuzufügen oder zu entfernen (2 bis 4). Die Reihenfolge im Qualifying bestimmt die Farbe. Nach 2 Minuten ist immer Schluss: 10 Sekunden vorher beginnt ein Countdown, dann gewinnt, wer dem Ziel am nächsten gekommen ist.</p></div>
       <div class="tsec"><h3>Finalisten</h3><div class="finalists" id="fPlayers"></div></div>
       <div class="tsec"><h3>Anzahl Level</h3>
         <div class="seg-pick" role="radiogroup" aria-label="Anzahl Level" id="fCount">
@@ -333,7 +333,7 @@
     });
     const ok = f.online && f.online.every(Boolean);
     $("#btnStart").disabled = !ok;
-    $("#startHint").textContent = ok ? f.p.length + " bereit." : "Warte, bis alle Handys im Finale verbunden sind.";
+    $("#startHint").textContent = ok ? f.p.length + " bereit." : "Bitte warten, bis alle Handys im Finale verbunden sind.";
   }
 
   // ---------- 4. Finale am Beamer

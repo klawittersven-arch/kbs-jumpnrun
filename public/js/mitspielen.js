@@ -45,8 +45,8 @@
     net.open();
   }
   function onStopped(why) {
-    if (why === "no-room") return showError("Diese Klasse gibt es nicht (mehr).", "Prüfe den Code oder scanne den QR-Code am Beamer noch einmal.", true);
-    if (why === "ended") return showError("Die Sitzung ist beendet.", "Danke fürs Mitspielen! Du kannst die Seite jetzt schließen.");
+    if (why === "no-room") return showError("Diese Klasse gibt es nicht (mehr).", "Prüfen Sie den Code oder scannen Sie den QR-Code am Beamer noch einmal.", true);
+    if (why === "ended") return showError("Die Sitzung ist beendet.", "Danke fürs Mitspielen! Sie können die Seite jetzt schließen.");
   }
   function onMessage(m) {
     switch (m.t) {
@@ -64,9 +64,9 @@
       case "kicked":
         U.store("jr.pid", null); U.store(resKey(), null); pid = U.randomId(16); U.store("jr.pid", pid);
         stopRace(); net.close();
-        showError("Du wurdest von der Lehrkraft aus der Liste entfernt.", "Wenn das ein Versehen war, scanne den QR-Code noch einmal.");
+        showError("Sie wurden von der Lehrkraft aus der Liste entfernt.", "Wenn das ein Versehen war, scannen Sie den QR-Code noch einmal.");
         break;
-      case "ended": stopRace(); showError("Die Sitzung ist beendet.", "Danke fürs Mitspielen! Du kannst die Seite jetzt schließen."); break;
+      case "ended": stopRace(); showError("Die Sitzung ist beendet.", "Danke fürs Mitspielen! Sie können die Seite jetzt schließen."); break;
       case "in": case "need": case "logs":
         if (race && race.kind === "final") {
           if (m.t === "logs" && race.waitLogs) {
@@ -139,7 +139,7 @@
     screen = "code";
     setPanel(`<form class="card" id="codeForm" novalidate>
       <h2>Mitspielen</h2>
-      <p>Scanne den QR-Code am Beamer oder gib den Code ein, der dort steht.</p>
+      <p>Scannen Sie den QR-Code am Beamer oder geben Sie den Code ein, der dort steht.</p>
       <div class="field"><label for="inCode">Code</label><input id="inCode" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="5" placeholder="z. B. K7QXM"></div>
       ${err ? `<p class="err">${esc(err)}</p>` : ""}
       <button class="big-btn" type="submit">Weiter</button></form>`);
@@ -155,7 +155,7 @@
   function renderWait() {
     if (screen === "wait") return;
     screen = "wait";
-    setPanel(`<div class="card"><h2>Gleich geht's los</h2><p>Deine Lehrkraft richtet das Qualifying gerade ein. Lass diese Seite offen, sie aktualisiert sich von selbst.</p><div class="pulse" aria-hidden="true"></div></div>`);
+    setPanel(`<div class="card"><h2>Gleich geht's los</h2><p>Ihre Lehrkraft richtet das Qualifying gerade ein. Lassen Sie diese Seite offen, sie aktualisiert sich von selbst.</p><div class="pulse" aria-hidden="true"></div></div>`);
   }
   function showError(title, text, retry) {
     screen = "error";
@@ -172,7 +172,7 @@
     const q = you.quali;
     setPanel(`<form class="card" id="nameForm" novalidate>
       <h2>Qualifying</h2>
-      <p><strong>${esc(q.name)}</strong> · ${roundsTxt(q.rounds)} · ${diffLong(q.easy)}. Du spielst allein gegen die Uhr, deine Zeit erscheint am Beamer. Du hast einen Versuch und ${LIMIT_TXT}.</p>
+      <p><strong>${esc(q.name)}</strong> · ${roundsTxt(q.rounds)} · ${diffLong(q.easy)}. Sie spielen allein gegen die Uhr, Ihre Zeit erscheint am Beamer. Sie haben einen Versuch und ${LIMIT_TXT}.</p>
       <div class="row">
         <div class="field grow"><label for="inFirst">Vorname</label><input id="inFirst" autocomplete="given-name" maxlength="16" value="${esc(form.first)}" required></div>
         <div class="field initial"><label for="inInit">Nachname</label><input id="inInit" maxlength="1" autocapitalize="characters" autocomplete="off" value="${esc(form.initial)}" placeholder="K"></div>
@@ -185,10 +185,10 @@
     f.oninput = upd; i.oninput = upd;
     $("#nameForm").onsubmit = (e) => {
       e.preventDefault(); upd();
-      if (!NAME_RE.test(form.first.trim())) { form.err = "Bitte gib deinen Vornamen ein (nur Buchstaben)."; return renderName(); }
+      if (!NAME_RE.test(form.first.trim())) { form.err = "Bitte geben Sie Ihren Vornamen ein (nur Buchstaben)."; return renderName(); }
       // Anfangsbuchstabe freiwillig – nötig nur, wenn es den Vornamen schon gibt (dann fragt der Server nach)
       if (form.initial.trim() && !INIT_RE.test(form.initial.trim())) { form.err = "Vom Nachnamen bitte nur den ersten Buchstaben."; return renderName(); }
-      if (!form.initial.trim() && form.first.trim().length < 2) { form.err = "Bitte gib deinen Vornamen ein (nur Buchstaben)."; return renderName(); }
+      if (!form.initial.trim() && form.first.trim().length < 2) { form.err = "Bitte geben Sie Ihren Vornamen ein (nur Buchstaben)."; return renderName(); }
       form.err = "";
       A.ensure();
       screen = "joining";
@@ -203,7 +203,7 @@
     screen = "frage";
     setPanel(`<div class="card namensfrage">
       <h2>„${esc(name || preview())}“ spielt schon mit</h2>
-      <p>Bist du das – zum Beispiel auf einem anderen Handy oder in einem anderen Browser?</p>
+      <p>Sind Sie das – zum Beispiel auf einem anderen Handy oder in einem anderen Browser?</p>
       <button class="big-btn" id="btnIchBins">Ja, das bin ich</button>
       <button class="ghost-btn" id="btnAndere">Nein, ich bin jemand anderes</button></div>`);
     $("#btnIchBins").onclick = () => {
@@ -211,7 +211,7 @@
       net.send({ t: "join", first: form.first.trim(), initial: form.initial.trim(), ask: true, confirm: true }, true);
     };
     $("#btnAndere").onclick = () => {
-      form.err = "Dann ergänze bitte den ersten Buchstaben deines Nachnamens."; renderName();
+      form.err = "Dann ergänzen Sie bitte den ersten Buchstaben Ihres Nachnamens."; renderName();
       setTimeout(() => { const i = $("#inInit"); if (i) i.focus(); }, 50);
     };
   }
@@ -221,8 +221,8 @@
     setPanel(`<div class="card">
       <p class="eyebrow">Qualifying · ${esc(q.name)} · ${roundsTxt(q.rounds)} · ${diffTxt(q.easy)}</p>
       <h2>Bereit, ${esc(you.me.name)}?</h2>
-      <p>${q.rounds > 1 ? `Du läufst das Level ${q.rounds}-mal hintereinander. ` : ""}Die Uhr startet nach dem Countdown und stoppt an der letzten Fahne. Wer erwischt wird oder abstürzt, beginnt das Level von vorn, die Uhr läuft weiter.</p>
-      <p>Du hast ${LIMIT_TXT}. Bist du dann noch nicht im Ziel, zählt, wie weit du gekommen bist.</p>
+      <p>${q.rounds > 1 ? `Sie laufen das Level ${q.rounds}-mal hintereinander. ` : ""}Die Uhr startet nach dem Countdown und stoppt an der letzten Fahne. Wer erwischt wird oder abstürzt, beginnt das Level von vorn, die Uhr läuft weiter.</p>
+      <p>Sie haben ${LIMIT_TXT}. Sind Sie dann noch nicht im Ziel, zählt, wie weit Sie gekommen sind.</p>
       <p class="hint">${touch ? "Gehen mit dem Steuerkreuz, springen mit „Springen“. Länger drücken springt höher." : "Gehen mit ← und →, springen mit der Leertaste. Länger drücken springt höher."}</p>
       <button class="big-btn" id="btnGo">Start</button></div>`);
     $("#btnGo").onclick = () => { A.ensure(); startQuali(); };
@@ -234,33 +234,33 @@
     const frames = me && me.total != null ? me.total : local && local.frames;
     const prog = me && me.prog != null ? me.prog : local && local.progress;
     const splits = local && local.splits;
-    const what = timeUp ? "Deine Strecke" : "Deine Zeit";
+    const what = timeUp ? "Ihre Strecke" : "Ihre Zeit";
     setPanel(`<div class="card result">
       <h2>${timeUp ? "Zeit um!" : "Ziel!"}</h2>
-      ${timeUp ? `<div class="result-time">${P.pctHtml(prog)}</div><p>So viel der Strecke hast du in ${LIMIT_MIN} Minuten geschafft.</p>`
+      ${timeUp ? `<div class="result-time">${P.pctHtml(prog)}</div><p>So viel der Strecke haben Sie in ${LIMIT_MIN} Minuten geschafft.</p>`
         : `<div class="result-time">${P.fmt(frames)}</div>`}
       ${!timeUp && splits && splits.length ? `<ol class="laplist">${splits.map((t, i) => `<li><span>Runde ${i + 1}</span><span>${P.fmt(t)}</span></li>`).join("")}<li><span>Ziel</span><span>${P.fmt(frames)}</span></li></ol>` : ""}
-      <p class="sendstate ${sent ? "ok" : ""}">${sent ? `${what} ist am Beamer angekommen.${me.rank ? ` Du bist gerade auf <strong>Platz ${me.rank}</strong> von ${me.of}.` : ""}` : what + " wird gesendet …"}</p>
-      <p>Lass die Seite offen. Die Besten spielen gleich das Finale.</p></div>`);
+      <p class="sendstate ${sent ? "ok" : ""}">${sent ? `${what} ist am Beamer angekommen.${me.rank ? ` Sie sind gerade auf <strong>Platz ${me.rank}</strong> von ${me.of}.` : ""}` : what + " wird gesendet …"}</p>
+      <p>Lassen Sie die Seite offen. Die Besten spielen gleich das Finale.</p></div>`);
   }
   function sendResult(r) {
     if (r.timeUp) net.send({ t: "result", timeUp: true, progress: r.progress, splits: r.splits, deaths: r.deaths, lv: r.lv }, true);
     else net.send({ t: "result", frames: r.frames, splits: r.splits, deaths: r.deaths, lv: r.lv }, true);
   }
   function others(f) {
-    return f.names.map((n, i) => `<li><span class="dot c${i}"></span> <span class="cname c${i}">${esc(n)}</span>${i === f.slot ? " (du)" : ""}</li>`).join("");
+    return f.names.map((n, i) => `<li><span class="dot c${i}"></span> <span class="cname c${i}">${esc(n)}</span>${i === f.slot ? " (Sie)" : ""}</li>`).join("");
   }
   function renderInvite(f) {
     screen = "invite";
     setPanel(`<div class="card">
       <p class="eyebrow">Finale · ${esc(f.stageNames.join(" + "))} · ${diffTxt(f.easy)}</p>
-      <h2>Du bist im Finale!</h2>
+      <h2>Sie sind im Finale!</h2>
       <div class="me-fig" id="meFig"></div>
-      <p>Deine Farbe: <strong class="cname c${f.slot}">${esc(COLOR_NAMES[f.slot])}</strong>. ${f.stageNames.length > 1 ? "Gespielt werden zwei Level hintereinander, wer zuerst an der letzten Fahne ist, gewinnt." : "Gespielt wird ein Level, wer zuerst an der Fahne ist, gewinnt."}
+      <p>Ihre Farbe: <strong class="cname c${f.slot}">${esc(COLOR_NAMES[f.slot])}</strong>. ${f.stageNames.length > 1 ? "Gespielt werden zwei Level hintereinander, wer zuerst an der letzten Fahne ist, gewinnt." : "Gespielt wird ein Level, wer zuerst an der Fahne ist, gewinnt."}
       Nach 2 Minuten ist Schluss: 10 Sekunden vorher beginnt ein Countdown, dann gewinnt, wer dem Ziel am nächsten gekommen ist.
-      ${f.shared ? "Alle laufen im selben Level: Münzen, Blöcke und Gegner gelten für alle, aber niemand kann dich blockieren." : "Jede und jeder läuft im eigenen Level, die anderen siehst du als Geister."}</p>
+      ${f.shared ? "Alle laufen im selben Level: Münzen, Blöcke und Gegner gelten für alle, aber niemand kann Sie blockieren." : "Jede und jeder läuft im eigenen Level, die anderen sehen Sie als Geister."}</p>
       <ul class="flist">${others(f)}</ul>
-      <p class="hint">Das Finale startet, sobald deine Lehrkraft am Beamer auf „Finale starten“ drückt. Lass die Seite offen.</p></div>`);
+      <p class="hint">Das Finale startet, sobald Ihre Lehrkraft am Beamer auf „Finale starten“ drückt. Lassen Sie die Seite offen.</p></div>`);
     $("#meFig").appendChild(figure(f.slot, "72px"));
   }
   function renderSpectator() {
@@ -269,7 +269,7 @@
     const me = you && you.me;
     setPanel(`<div class="card">
       <h2>Das Finale läuft am Beamer</h2>
-      <p>${me && me.status === "done" ? `Dein Qualifying: <strong>${me.total != null ? P.fmt(me.total) : P.pct(me.prog) + " der Strecke"}</strong>${me.rank ? ` · Platz ${me.rank} von ${me.of}` : ""}. ` : ""}Schau nach vorn und feuere die Finalisten an!</p>
+      <p>${me && me.status === "done" ? `Ihr Qualifying: <strong>${me.total != null ? P.fmt(me.total) : P.pct(me.prog) + " der Strecke"}</strong>${me.rank ? ` · Platz ${me.rank} von ${me.of}` : ""}. ` : ""}Schauen Sie nach vorn und feuern Sie die Finalisten an!</p>
       ${you.winner ? `<p>Gewonnen hat <strong>${esc(you.winner)}</strong>.</p>` : ""}</div>`);
   }
   function renderFinalResult(f) {
@@ -280,9 +280,9 @@
       ${f.timeUp ? '<p class="eyebrow">Zeit um: nach 2 Minuten gewinnt, wer dem Ziel am nächsten gekommen ist</p>' : ""}
       <h2>${win ? "Gewonnen!" : place ? "Platz " + place : "Finale beendet"}</h2>
       <div class="me-fig" id="meFig"></div>
-      <p>${f.fin[f.slot] != null ? `Deine Zeit: <strong>${P.fmt(f.fin[f.slot])}</strong>` : `Du warst noch nicht an der letzten Fahne.${f.prog ? ` Geschafft: <strong>${P.pctHtml(f.prog[f.slot])}</strong> der Strecke.` : ""}`}</p>
+      <p>${f.fin[f.slot] != null ? `Ihre Zeit: <strong>${P.fmt(f.fin[f.slot])}</strong>` : `Sie waren noch nicht an der letzten Fahne.${f.prog ? ` Geschafft: <strong>${P.pctHtml(f.prog[f.slot])}</strong> der Strecke.` : ""}`}</p>
       ${!win && f.place.length ? `<p>Gewonnen hat <strong class="cname c${f.place[0]}">${esc(f.names[f.place[0]])}</strong>${f.fin[f.place[0]] != null ? " in " + P.fmt(f.fin[f.place[0]]) + "." : ""}</p>` : ""}
-      <p>Die Siegerehrung siehst du am Beamer.</p></div>`);
+      <p>Die Siegerehrung sehen Sie am Beamer.</p></div>`);
     $("#meFig").appendChild(figure(f.slot, "84px"));
   }
 
@@ -390,7 +390,7 @@
       if (race.waitLogs) say("", "Verbinde …");
       else if (limit < 0) {
         const lead = P.standings(m)[0];
-        msgEl.innerHTML = `<div class="big gold">Zeit um!</div><div class="sub">${lead.slot === slot ? "Du liegst vorne!" : esc(f.names[lead.slot]) + " liegt vorne"}</div>` +
+        msgEl.innerHTML = `<div class="big gold">Zeit um!</div><div class="sub">${lead.slot === slot ? "Sie liegen vorne!" : esc(f.names[lead.slot]) + " liegt vorne"}</div>` +
           (rec.fin == null ? `<div class="sub">Geschafft: ${P.pctHtml(rec.best)} der Strecke</div>` : "");
       }
       else if (fnow < 0) {
