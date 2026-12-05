@@ -43,7 +43,7 @@ Voraussetzung: ein kostenloses Cloudflare-Konto und dieses Repository bei GitHub
    - **Einfach** (Standard): das Level ohne Gegner (Käfer und Schnecken), ohne Stachelkugeln und ohne Schleim. Speed-Items, Kristalle, Lücken und Lifte bleiben.
    - **Schwer**: das Level, wie es gebaut ist.
    - Der Browser merkt sich die Wahl, fürs Qualifying und fürs Finale getrennt. Dann **Qualifying starten und QR-Code zeigen**.
-3. **Die SuS scannen den QR-Code**, geben Vornamen und den ersten Buchstaben des Nachnamens ein (z. B. „Lena K.“) und tippen auf **Start**. Nach einem Countdown läuft das Level auf dem Handy.
+3. **Die SuS scannen den QR-Code**, geben Vornamen und den ersten Buchstaben des Nachnamens ein (z. B. „Lena K.“) und tippen auf **Start**. Nach einem Countdown läuft das Level auf dem Handy. Der Vorname reicht; gibt es ihn schon, fragt das Handy „Bist du das?“ – **Ja** übernimmt den vorhandenen Eintrag samt Stand (z. B. anderes Handy oder anderer Browser), **Nein** bittet um den Anfangsbuchstaben. So steht niemand doppelt am Beamer.
    - Im Klassenmodus wird **nur gegangen**, auch am Laptop. Gesteuert wird mit dem Steuerkreuz und „Springen“; länger drücken springt höher.
    - Jede und jeder hat **einen Versuch**. Leben gibt es unbegrenzt: Wer erwischt wird oder abstürzt, beginnt das Level von vorn, die Uhr läuft weiter.
    - **Höchstens 2 Minuten pro Person**, gezählt ab dem eigenen Start. Bei 1:50 beginnt auf dem Handy ein Countdown von 10 Sekunden, danach heißt es „Zeit um!“. Wer dann nicht im Ziel ist, bekommt als Ergebnis die geschaffte Strecke in Prozent: die weiteste Stelle, die er in den 2 Minuten erreicht hat (über alle Runden gerechnet).
@@ -88,7 +88,7 @@ Mitgeliefert sind fünf Level: **Auftakt** (Wiese), **Stollen** (Bergwerk), **Na
 
 ## Datenschutz
 
-- **Gespeichert wird nur:** Vorname mit Anfangsbuchstabe des Nachnamens und die Zeiten. Keine Konten, keine E-Mail-Adressen, keine Cookies, keine Werbung, kein Tracking.
+- **Gespeichert wird nur:** Vorname (ggf. mit Anfangsbuchstabe des Nachnamens) und die Zeiten. Keine Konten, keine E-Mail-Adressen, keine Cookies, keine Werbung, kein Tracking.
 - Die Daten liegen im Klassenraum-Speicher bei Cloudflare und werden **6 Stunden nach der letzten Änderung automatisch gelöscht**. Sofort löschen: **Sitzung → Sitzung beenden und Daten jetzt löschen**.
 - Im Browser der Handys speichert die Seite eine zufällige Geräte-Kennung, den eingegebenen Namen und die eigene Zeit, bis sie angekommen ist. Im Browser der Lehrkraft liegen Code, Einstellungen und die Level-Sammlung.
 - Schriften und Programmbibliotheken liegen im Projekt selbst. Die Seiten laden nichts von Google oder anderen Drittanbietern nach.

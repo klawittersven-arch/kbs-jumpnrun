@@ -21,6 +21,7 @@
   let code = decodeURIComponent((location.hash || "").slice(1)).toUpperCase().replace(/[^A-Z0-9]/g, "");
   let pid = U.store("jr.pid");
   if (!pid || !/^[a-z0-9]{8,24}$/.test(pid)) { pid = U.randomId(16); U.store("jr.pid", pid); }
+  let netParams = null;   // „Ja, das bin ich“: wird auf die Kennung des vorhandenen Eintrags umgestellt
 
   let net = null, you = null, screen = "", race = null;
   const lv = { quali: null, qlv: 0, final: null, flv: 0, asked: 0 };
@@ -38,7 +39,7 @@
   function connect() {
     if (net) net.close();
     net = window.KNet({
-      code, params: { role: "player", pid },
+      code, params: (netParams = { role: "player", pid }),
       onMessage, onStatus: (s) => { netdot.dataset.s = s; if (s === "online" && race && race.kind === "final") race.N.askLogs(); if (s === "offline" && net.stopped) onStopped(net.stopped); },
     });
     net.open();
@@ -56,7 +57,10 @@
         update();
         break;
       case "result-ok": case "result-old": U.store(resKey(), null); update(); break;
-      case "error": onError(m.why); break;
+      case "error": onError(m.why, m); break;
+      case "adopt":   // dieses Handy übernimmt den vorhandenen Eintrag (gleicher Name, „Ja, das bin ich“)
+        if (typeof m.pid === "string" && /^[a-z0-9]{8,24}$/.test(m.pid)) { pid = m.pid; U.store("jr.pid", pid); if (netParams) netParams.pid = pid; }
+        break;
       case "kicked":
         U.store("jr.pid", null); U.store(resKey(), null); pid = U.randomId(16); U.store("jr.pid", pid);
         stopRace(); net.close();
@@ -74,8 +78,9 @@
         break;
     }
   }
-  function onError(why) {
-    if (why === "bad-name") { form.err = "Bitte nur Buchstaben: Vorname und ein Anfangsbuchstabe."; screen = ""; renderName(); }
+  function onError(why, m) {
+    if (why === "name-taken") return renderNameFrage(m && m.name);
+    if (why === "bad-name") { form.err = "Bitte nur Buchstaben: Vorname und, falls nötig, ein Anfangsbuchstabe."; screen = ""; renderName(); }
     else if (why === "not-open") { screen = ""; update(); }
     else if (why === "full") showError("Die Klasse ist voll.", "Es können höchstens 60 Personen mitspielen.");
     else if (why === "no-room" || why === "bad-pid") onStopped("no-room");
@@ -106,7 +111,7 @@
     }
     if (you.phase === "final-setup" || you.phase === "final" || you.phase === "podium") return renderSpectator();
     if (!me) {
-      if (you.phase === "quali") { if (screen !== "name" && screen !== "joining") renderName(); }
+      if (you.phase === "quali") { if (screen !== "name" && screen !== "joining" && screen !== "frage") renderName(); }
       else renderWait();
       return;
     }
@@ -160,7 +165,7 @@
   function preview() {
     const a = form.first.trim(), b = form.initial.trim();
     if (!a) return "Lena K.";
-    return a.charAt(0).toLocaleUpperCase("de-DE") + a.slice(1) + " " + (b ? b.toLocaleUpperCase("de-DE") + "." : "");
+    return a.charAt(0).toLocaleUpperCase("de-DE") + a.slice(1) + (b ? " " + b.toLocaleUpperCase("de-DE") + "." : "");
   }
   function renderName() {
     screen = "name";
@@ -170,7 +175,7 @@
       <p><strong>${esc(q.name)}</strong> · ${roundsTxt(q.rounds)} · ${diffLong(q.easy)}. Du spielst allein gegen die Uhr, deine Zeit erscheint am Beamer. Du hast einen Versuch und ${LIMIT_TXT}.</p>
       <div class="row">
         <div class="field grow"><label for="inFirst">Vorname</label><input id="inFirst" autocomplete="given-name" maxlength="16" value="${esc(form.first)}" required></div>
-        <div class="field initial"><label for="inInit">Nachname</label><input id="inInit" maxlength="1" autocapitalize="characters" autocomplete="off" value="${esc(form.initial)}" placeholder="K" required></div>
+        <div class="field initial"><label for="inInit">Nachname</label><input id="inInit" maxlength="1" autocapitalize="characters" autocomplete="off" value="${esc(form.initial)}" placeholder="K"></div>
       </div>
       <p class="hint">Vom Nachnamen nur den ersten Buchstaben. Am Beamer steht dann: <strong class="preview-name" id="pv">${esc(preview())}</strong></p>
       ${form.err ? `<p class="err">${esc(form.err)}</p>` : ""}
@@ -181,15 +186,34 @@
     $("#nameForm").onsubmit = (e) => {
       e.preventDefault(); upd();
       if (!NAME_RE.test(form.first.trim())) { form.err = "Bitte gib deinen Vornamen ein (nur Buchstaben)."; return renderName(); }
-      if (!INIT_RE.test(form.initial.trim())) { form.err = "Bitte gib den ersten Buchstaben deines Nachnamens ein."; return renderName(); }
+      // Anfangsbuchstabe freiwillig – nötig nur, wenn es den Vornamen schon gibt (dann fragt der Server nach)
+      if (form.initial.trim() && !INIT_RE.test(form.initial.trim())) { form.err = "Vom Nachnamen bitte nur den ersten Buchstaben."; return renderName(); }
+      if (!form.initial.trim() && form.first.trim().length < 2) { form.err = "Bitte gib deinen Vornamen ein (nur Buchstaben)."; return renderName(); }
       form.err = "";
       A.ensure();
       screen = "joining";
       $("#nameForm button").disabled = true; $("#nameForm button").textContent = "Melde an …";
       U.store("jr.name", { first: form.first.trim(), initial: form.initial.trim() });
-      net.send({ t: "join", first: form.first.trim(), initial: form.initial.trim() }, true);
+      net.send({ t: "join", first: form.first.trim(), initial: form.initial.trim(), ask: true }, true);
     };
     if (!form.first) setTimeout(() => f.focus(), 50);
+  }
+  // Den Namen gibt es schon: dieselbe Person (anderes Handy, anderer Browser) – oder jemand anderes?
+  function renderNameFrage(name) {
+    screen = "frage";
+    setPanel(`<div class="card namensfrage">
+      <h2>„${esc(name || preview())}“ spielt schon mit</h2>
+      <p>Bist du das – zum Beispiel auf einem anderen Handy oder in einem anderen Browser?</p>
+      <button class="big-btn" id="btnIchBins">Ja, das bin ich</button>
+      <button class="ghost-btn" id="btnAndere">Nein, ich bin jemand anderes</button></div>`);
+    $("#btnIchBins").onclick = () => {
+      screen = "joining"; $("#btnIchBins").disabled = true;
+      net.send({ t: "join", first: form.first.trim(), initial: form.initial.trim(), ask: true, confirm: true }, true);
+    };
+    $("#btnAndere").onclick = () => {
+      form.err = "Dann ergänze bitte den ersten Buchstaben deines Nachnamens."; renderName();
+      setTimeout(() => { const i = $("#inInit"); if (i) i.focus(); }, 50);
+    };
   }
   function renderReady() {
     screen = "ready";

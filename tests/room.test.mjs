@@ -43,6 +43,7 @@ const tiny = (name) => ({ name, theme: 'meadow', cols: 40, rows: [...Array(13)].
 console.log('\n== Namen');
 ok(cleanName(' lena ', 'k') === 'Lena K.', 'Vorname groß, Anfangsbuchstabe mit Punkt');
 ok(cleanName('Lena', 'Kö') === null && cleanName('<b>', 'K') === null, 'ungültige Eingaben werden abgelehnt');
+ok(cleanName('lena', '') === 'Lena' && cleanName('L', '') === null, 'Vorname reicht (mindestens 2 Buchstaben)');
 
 console.log('\n== Anmeldung und Qualifying');
 const teacher = conn();
@@ -200,6 +201,30 @@ await say(teacher, { t: 'kick', pid: phones[3].pid });
 ok(last(phones[3], 'kicked') && last(teacher, 'room').players.length === 4, 'die Lehrkraft entfernt einen Namen');
 await say(teacher, { t: 'wipe' });
 ok(saved === null && phones[0].closed === 'ended', 'Sitzung beendet, Daten gelöscht, Handys getrennt');
+
+console.log('\n== Vorname reicht, gleicher Name → „Bist du das?“');
+{
+  saved = null;
+  const t2 = conn();
+  await room.open(t2, { code: 'FGHIJ', role: 'teacher', key: 'n'.repeat(20) });
+  await say(t2, { t: 'quali-open', stage: tiny('Probe'), rounds: 1, si: 0, reset: true });
+  const handy = async (pid) => { const c = conn(); await room.open(c, { code: 'FGHIJ', role: 'player', pid }); return c; };
+  const a = await handy('handyaaaa1');
+  await say(a, { t: 'join', first: 'Lena', initial: '', ask: true });
+  ok(last(a, 'you').me && last(a, 'you').me.name === 'Lena', 'nur Vorname → „Lena“');
+  const b = await handy('handybbbb2');
+  await say(b, { t: 'join', first: 'lena', initial: '', ask: true });
+  ok(last(b, 'error') && last(b, 'error').why === 'name-taken' && last(b, 'error').name === 'Lena', 'gleicher Vorname → Rückfrage');
+  await say(b, { t: 'join', first: 'lena', initial: 'm', ask: true });
+  ok(last(b, 'you').me.name === 'Lena M.', '„Nein“ + Anfangsbuchstabe → eigener Eintrag');
+  const c = await handy('handycccc3');
+  await say(c, { t: 'join', first: 'Lena', initial: '', ask: true, confirm: true });
+  ok(last(c, 'adopt') && last(c, 'adopt').pid === 'handyaaaa1' && c.meta.pid === 'handyaaaa1', '„Ja“ → dieses Handy übernimmt Lenas Eintrag');
+  ok(last(t2, 'room').players.length === 2, 'Beamer: Lena nur einmal');
+  const qlv2 = last(c, 'you').quali.lv;
+  await say(c, { t: 'result', frames: 1200, lv: qlv2 });
+  ok(last(t2, 'room').players.find((p) => p.name === 'Lena').total === 1200, 'Zeit vom neuen Handy zählt für Lena');
+}
 
 console.log(`\n${checks - fails} von ${checks} Prüfungen bestanden.`);
 process.exit(fails ? 1 : 0);
